@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中山大學學分計算器 | 畢業檢核系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .setup-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        select optgroup {
+            font-weight: bold;
+            color: #1e3c72;
+            font-style: normal;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        button {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #2a5298;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .stat-card.gpa-high {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+        }
+
+        .stat-card.free {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-detail {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .course-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 0.7fr 1fr 1fr 0.8fr 0.8fr 0.7fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+
+        .semester-section {
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .semester-header {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .semester-header:hover {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+
+        .semester-title {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .semester-stats {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .semester-content {
+            display: block;
+        }
+
+        .semester-content.collapsed {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.9em;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85em;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .semester-summary {
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-top: 2px solid #dee2e6;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-major1 { background: #e3f2fd; color: #1976d2; }
+        .badge-major2 { background: #f3e5f5; color: #7b1fa2; }
+        .badge-both { background: #fff3e0; color: #f57c00; }
+        .badge-required { background: #ffebee; color: #c62828; }
+        .badge-elective { background: #e8f5e9; color: #2e7d32; }
+        .badge-general { background: #e0f2f1; color: #00695c; }
+        .badge-free { background: #e3f2fd; color: #1565c0; }
+        .badge-grade-a { background: #c8e6c9; color: #2e7d32; font-weight: bold; }
+        .badge-grade-b { background: #fff9c4; color: #f57f17; font-weight: bold; }
+        .badge-grade-c { background: #ffe0b2; color: #e65100; font-weight: bold; }
+        .badge-grade-d { background: #ffccbc; color: #bf360c; font-weight: bold; }
+        .badge-grade-f { background: #ffcdd2; color: #c62828; font-weight: bold; }
+        .badge-grade-pass { background: #b2dfdb; color: #004d40; font-weight: bold; }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .hidden-file-input {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        @media (max-width: 768px) {
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+            .course-form, .action-buttons, button, .alert-warning { display: none !important; }
+            .semester-content { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 中山大學學分計算器</h1>
+        <p class="subtitle">National Sun Yat-sen University Credit Calculator | 依據114.9.15畢業檢核規則 + GPA計算</p>
+
+        <div class="alert-warning">
+            ⚠️ <strong>重要提醒：</strong>本系統依據中山大學114.9.15更新之畢業檢核注意事項設計。GPA計算採用標準4.3制。
+        </div>
+
+        <!-- 基本設定 -->
+        <div class="setup-section">
+            <h2 style="margin-bottom: 15px;">📋 基本資料設定</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>入學年度</label>
+                    <select id="enrollmentYear">
+                        <option value="">請選擇...</option>
+                        <option value="111">111學年度(含)以後</option>
+                        <option value="109">109-110學年度</option>
+                        <option value="108">108學年度(含)以前</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>第一主修（學系）<span style="color:red">*</span></label>
+                    <select id="major1">
+                        <option value="">請選擇...</option>
+                        <optgroup label="文學院">
+                            <option value="中國文學系">中國文學系</option>
+                            <option value="外國語文學系">外國語文學系</option>
+                            <option value="音樂學系">音樂學系</option>
+                            <option value="劇場藝術學系">劇場藝術學系</option>
+                            <option value="哲學研究所">哲學研究所</option>
+                            <option value="藝術管理與創業研究所">藝術管理與創業研究所</option>
+                        </optgroup>
+                        <optgroup label="理學院">
+                            <option value="化學系">化學系</option>
+                            <option value="物理學系">物理學系</option>
+                            <option value="生物科學系">生物科學系</option>
+                            <option value="應用數學系">應用數學系</option>
+                            <option value="理學國際博士學位學程">理學國際博士學位學程</option>
+                        </optgroup>
+                        <optgroup label="工學院">
+                            <option value="電機工程學系">電機工程學系</option>
+                            <option value="機械與機電工程學系">機械與機電工程學系</option>
+                            <option value="資訊工程學系">資訊工程學系</option>
+                            <option value="材料與光電科學學系">材料與光電科學學系</option>
+                            <option value="光電工程學系">光電工程學系</option>
+                            <option value="環境工程研究所">環境工程研究所</option>
+                            <option value="通訊工程研究所">通訊工程研究所</option>
+                            <option value="積體電路設計研究所">積體電路設計研究所</option>
+                            <option value="電機電力工程國際碩士學程">電機電力工程國際碩士學程</option>
+                            <option value="電信工程國際碩士學位學程">電信工程國際碩士學位學程</option>
+                        </optgroup>
+                        <optgroup label="管理學院">
+                            <option value="企業管理學系">企業管理學系</option>
+                            <option value="資訊管理學系">資訊管理學系</option>
+                            <option value="財務管理學系">財務管理學系</option>
+                            <option value="公共事務管理研究所">公共事務管理研究所</option>
+                            <option value="人力資源管理研究所">人力資源管理研究所</option>
+                            <option value="行銷傳播管理研究所">行銷傳播管理研究所</option>
+                            <option value="國際經營管理全英語學士學位學程">國際經營管理全英語學士學位學程 (IBBA)</option>
+                            <option value="高階經營碩士學程">高階經營碩士學程 (EMBA)</option>
+                            <option value="國際經營管理碩士學程">國際經營管理碩士學程 (IBMBA)</option>
+                            <option value="人力資源管理全英語碩士學位學程">人力資源管理全英語碩士學位學程</option>
+                        </optgroup>
+                        <optgroup label="海洋科學學院">
+                            <option value="海洋生物科技暨資源學系">海洋生物科技暨資源學系</option>
+                            <option value="海洋環境及工程學系">海洋環境及工程學系</option>
+                            <option value="海洋科學系">海洋科學系</option>
+                            <option value="海下科技研究所">海下科技研究所</option>
+                            <option value="海洋事務研究所">海洋事務研究所</option>
+                            <option value="海洋生態與保育研究所">海洋生態與保育研究所</option>
+                            <option value="海洋生物科技博士學位學程">海洋生物科技博士學位學程</option>
+                            <option value="海洋科學與科技全英語博士學位學程">海洋科學與科技全英語博士學位學程</option>
+                        </optgroup>
+                        <optgroup label="社會科學院">
+                            <option value="政治經濟學系">政治經濟學系</option>
+                            <option value="社會學系">社會學系</option>
+                            <option value="經濟學研究所">經濟學研究所</option>
+                            <option value="政治學研究所">政治學研究所</option>
+                            <option value="教育研究所">教育研究所</option>
+                            <option value="中國與亞太區域研究所">中國與亞太區域研究所</option>
+                            <option value="師資培育中心">師資培育中心</option>
+                            <option value="高階公共政策碩士學程在職專班">高階公共政策碩士學程在職專班 (EMPP)</option>
+                            <option value="亞太事務英語碩士學位學程">亞太事務英語碩士學位學程</option>
+                            <option value="教育與人類發展研究全英語學位學程">教育與人類發展研究全英語學位學程</option>
+                        </optgroup>
+                        <optgroup label="西灣學院">
+                            <option value="人文暨科技跨領域學士學位學程">人文暨科技跨領域學士學位學程</option>
+                            <option value="社會創新研究所">社會創新研究所</option>
+                            <option value="國際跨域學士學位學程原住民族專班">國際跨域學士學位學程原住民族專班</option>
+                        </optgroup>
+                        <optgroup label="醫學院">
+                            <option value="學士後醫學系">學士後醫學系</option>
+                            <option value="生物醫學科技學系">生物醫學科技學系</option>
+                            <option value="生物醫學研究所">生物醫學研究所</option>
+                            <option value="醫學科技研究所">醫學科技研究所</option>
+                            <option value="生技醫藥研究所">生技醫藥研究所</option>
+                            <option value="精準醫學研究所">精準醫學研究所</option>
+                            <option value="臨床醫學科學博士學位學程">臨床醫學科學博士學位學程</option>
+                            <option value="護理學系">護理學系</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>第二主修（雙主修/輔系）</label>
+                    <select id="major2">
+                        <option value="">無（不修雙主修）</option>
+                        <optgroup label="文學院">
+                            <option value="中國文學系">中國文學系</option>
+                            <option value="外國語文學系">外國語文學系</option>
+                            <option value="音樂學系">音樂學系</option>
+                            <option value="劇場藝術學系">劇場藝術學系</option>
+                        </optgroup>
+                        <optgroup label="理學院">
+                            <option value="化學系">化學系</option>
+                            <option value="物理學系">物理學系</option>
+                            <option value="生物科學系">生物科學系</option>
+                            <option value="應用數學系">應用數學系</option>
+                        </optgroup>
+                        <optgroup label="工學院">
+                            <option value="電機工程學系">電機工程學系</option>
+                            <option value="機械與機電工程學系">機械與機電工程學系</option>
+                            <option value="資訊工程學系">資訊工程學系</option>
+                            <option value="材料與光電科學學系">材料與光電科學學系</option>
+                            <option value="光電工程學系">光電工程學系</option>
+                        </optgroup>
+                        <optgroup label="管理學院">
+                            <option value="企業管理學系">企業管理學系</option>
+                            <option value="資訊管理學系">資訊管理學系</option>
+                            <option value="財務管理學系">財務管理學系</option>
+                        </optgroup>
+                        <optgroup label="海洋科學學院">
+                            <option value="海洋生物科技暨資源學系">海洋生物科技暨資源學系</option>
+                            <option value="海洋環境及工程學系">海洋環境及工程學系</option>
+                            <option value="海洋科學系">海洋科學系</option>
+                        </optgroup>
+                        <optgroup label="社會科學院">
+                            <option value="政治經濟學系">政治經濟學系</option>
+                            <option value="社會學系">社會學系</option>
+                        </optgroup>
+                        <optgroup label="西灣學院">
+                            <option value="人文暨科技跨領域學士學位學程">人文暨科技跨領域學士學位學程</option>
+                        </optgroup>
+                        <optgroup label="醫學院">
+                            <option value="生物醫學科技學系">生物醫學科技學系</option>
+                            <option value="護理學系">護理學系</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>雙主修學分要求</label>
+                    <input type="number" id="doubleMajorCredits" placeholder="40" min="0" max="100" step="1" value="40">
+                </div>
+                <div class="form-group">
+                    <label>學號（選填）</label>
+                    <input type="text" id="studentId" placeholder="B123456789">
+                </div>
+            </div>
+            <button type="button" onclick="saveBasicInfo()">💾 儲存基本資料</button>
+        </div>
+
+        <!-- 學分統計 -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- 新增課程 -->
+        <div class="course-form">
+            <h2 style="margin-bottom: 15px;">➕ 新增課程</h2>
+            <div class="course-grid">
+                <div class="form-group">
+                    <label>課程名稱</label>
+                    <input type="text" id="courseName" placeholder="例：海洋生態學">
+                </div>
+                <div class="form-group">
+                    <label>學分數</label>
+                    <input type="number" id="credits" placeholder="3" min="0" max="10" step="0.5">
+                </div>
+                <div class="form-group">
+                    <label>類別</label>
+                    <select id="category">
+                        <option value="">請選擇...</option>
+                        <option value="專業必修">專業必修</option>
+                        <option value="專業選修">專業選修</option>
+                        <option value="通識">通識</option>
+                        <option value="自由學分">自由學分</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>通識細項</label>
+                    <select id="subcategory">
+                        <option value="">－</option>
+                        <option value="chinese">中文思辨與表達</option>
+                        <option value="english">英語文</option>
+                        <option value="crossCollege">跨院選修</option>
+                        <option value="liberal1">博雅向度一</option>
+                        <option value="liberal2">博雅向度二</option>
+                        <option value="liberal3">博雅向度三</option>
+                        <option value="liberal4">博雅向度四</option>
+                        <option value="liberal5">博雅向度五</option>
+                        <option value="liberal6">博雅向度六</option>
+                        <option value="service">服務學習</option>
+                        <option value="universityWay">大學之道</option>
+                        <option value="sports">運動與健康</option>
+                        <option value="applied">應用性課程</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>成績</label>
+                    <select id="grade">
+                        <option value="">－</option>
+                        <option value="A+">A+ (4.3)</option>
+                        <option value="A">A (4.0)</option>
+                        <option value="A-">A- (3.7)</option>
+                        <option value="B+">B+ (3.3)</option>
+                        <option value="B">B (3.0)</option>
+                        <option value="B-">B- (2.7)</option>
+                        <option value="C+">C+ (2.3)</option>
+                        <option value="C">C (2.0)</option>
+                        <option value="C-">C- (1.7)</option>
+                        <option value="D">D (1.0)</option>
+                        <option value="F">F (0.0)</option>
+                        <option value="PASS">通過</option>
+                        <option value="FAIL">不通過</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>歸屬</label>
+                    <select id="belongsTo">
+                        <option value="major1">第一主修</option>
+                        <option value="major2">第二主修</option>
+                        <option value="both">兩者共用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>學期</label>
+                    <select id="semester">
+                        <option value="">請選擇...</option>
+                        <optgroup label="111學年度">
+                            <option value="111-1">111-1 (上學期)</option>
+                            <option value="111-2">111-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="112學年度">
+                            <option value="112-1">112-1 (上學期)</option>
+                            <option value="112-2">112-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="113學年度">
+                            <option value="113-1">113-1 (上學期)</option>
+                            <option value="113-2">113-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="114學年度">
+                            <option value="114-1">114-1 (上學期)</option>
+                            <option value="114-2">114-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="115學年度">
+                            <option value="115-1">115-1 (上學期)</option>
+                            <option value="115-2">115-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="116學年度">
+                            <option value="116-1">116-1 (上學期)</option>
+                            <option value="116-2">116-2 (下學期)</option>
+                        </optgroup>
+                        <optgroup label="其他">
+                            <option value="暑期">暑期</option>
+                            <option value="交換">交換學期</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="button" onclick="addCourse()">新增</button>
+                </div>
+            </div>
+            <div style="font-size:0.85em; color:#666; margin-top:10px;">
+                💡 提示：通識課程請選擇細項分類｜成績欄位選填（留空不計入GPA）｜自由學分不需選細項
+            </div>
+        </div>
+
+        <!-- 課程清單（按學期分組） -->
+        <div class="course-list">
+            <h2 style="margin-bottom: 15px;">📚 已修課程清單 <span id="courseCount" style="font-size:0.7em; color:#666;"></span></h2>
+            <div id="courseTableContainer"></div>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="action-buttons">
+            <button type="button" class="btn-success" onclick="handleExport()">📥 匯出資料</button>
+            <button type="button" class="btn-success" onclick="handleImport()">📤 匯入資料</button>
+            <button type="button" class="btn-secondary" onclick="handlePrint()">🖨️ 列印摘要</button>
+            <button type="button" class="btn-danger" onclick="resetAll()">🗑️ 清除所有資料</button>
+        </div>
+
+        <!-- 隱藏的檔案輸入 -->
+        <input type="file" id="hiddenFileInput" class="hidden-file-input" accept=".json">
+    </div>
+
+    <script>
+        const CREDIT_RULES = {
+            '111': {
+                graduationCredits: 128,
+                generalEducation: { chinese: 3, english: 3, crossCollege: 8, liberal: 13, service: 1, universityWay: 6, sports: 4, total: 28 },
+                doubleMajor: { minCredits: 40, maxOverlap: 9 }
+            },
+            '109': {
+                graduationCredits: 128,
+                generalEducation: { chinese: 6, chineseCount: 4, english: 6, englishCount: 4, crossCollege: 6, liberal: 13, service: 1, universityWay: 6, sports: 4, total: 28 },
+                doubleMajor: { minCredits: 40, maxOverlap: 9 }
+            },
+            '108': {
+                graduationCredits: 128,
+                generalEducation: { chinese: 6, english: 6, crossCollege: 6, liberal: 13, service: 1, universityWay: 6, sports: 4, total: 34 },
+                doubleMajor: { minCredits: 40, maxOverlap: 9 }
+            }
+        };
+
+        const GRADE_POINTS = {
+            'A+': 4.3, 'A': 4.0, 'A-': 3.7,
+            'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+            'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+            'D': 1.0, 'F': 0.0,
+            'PASS': null, 'FAIL': null
+        };
+
+        const COLLEGE_MAP = {
+            '中國文學系': '文學院', '外國語文學系': '文學院', '音樂學系': '文學院', '劇場藝術學系': '文學院',
+            '化學系': '理學院', '物理學系': '理學院', '生物科學系': '理學院', '應用數學系': '理學院',
+            '電機工程學系': '工學院', '機械與機電工程學系': '工學院', '資訊工程學系': '工學院', '材料與光電科學學系': '工學院', '光電工程學系': '工學院',
+            '企業管理學系': '管理學院', '資訊管理學系': '管理學院', '財務管理學系': '管理學院',
+            '海洋生物科技暨資源學系': '海洋科學學院', '海洋環境及工程學系': '海洋科學學院', '海洋科學系': '海洋科學學院',
+            '政治經濟學系': '社會科學學院', '社會學系': '社會科學學院',
+            '人文暨科技跨領域學士學位學程': '西灣學院', '社會創新研究所': '西灣學院',
+            '學士後醫學系': '醫學院', '生物醫學科技學系': '醫學院', '護理學系': '醫學院'
+        };
+
+        let studentData = {
+            enrollmentYear: '111',
+            college: '',
+            major1: '',
+            major2: '',
+            doubleMajorCredits: 40,
+            studentId: '',
+            courses: [],
+            lastModified: new Date().toISOString()
+        };
+
+        const SUBCATEGORY_NAMES = {
+            'chinese': '中文思辨與表達', 'english': '英語文', 'crossCollege': '跨院選修',
+            'liberal1': '博雅向度一', 'liberal2': '博雅向度二', 'liberal3': '博雅向度三',
+            'liberal4': '博雅向度四', 'liberal5': '博雅向度五', 'liberal6': '博雅向度六',
+            'service': '服務學習', 'universityWay': '大學之道', 'sports': '運動與健康', 'applied': '應用性課程'
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('hiddenFileInput');
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    importData(e);
+                });
+            }
+        });
+
+        document.getElementById('major1').addEventListener('change', function() {
+            const major = this.value;
+            if (COLLEGE_MAP[major]) {
+                studentData.college = COLLEGE_MAP[major];
+            }
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('nsysuCreditCalculator_v5');
+            if (saved) {
+                try {
+                    studentData = JSON.parse(saved);
+                    document.getElementById('enrollmentYear').value = studentData.enrollmentYear || '111';
+                    document.getElementById('major1').value = studentData.major1 || '';
+                    document.getElementById('major2').value = studentData.major2 || '';
+                    document.getElementById('doubleMajorCredits').value = studentData.doubleMajorCredits || 40;
+                    document.getElementById('studentId').value = studentData.studentId || '';
+                } catch (e) {
+                    console.error('載入資料失敗:', e);
+                }
+            }
+            updateDisplay();
+        }
+
+        function saveData() {
+            try {
+                studentData.lastModified = new Date().toISOString();
+                localStorage.setItem('nsysuCreditCalculator_v5', JSON.stringify(studentData));
+                return true;
+            } catch (e) {
+                console.error('儲存失敗:', e);
+                alert('儲存失敗：' + e.message);
+                return false;
+            }
+        }
+
+        function saveBasicInfo() {
+            try {
+                studentData.enrollmentYear = document.getElementById('enrollmentYear').value || '111';
+                studentData.major1 = document.getElementById('major1').value;
+                studentData.major2 = document.getElementById('major2').value;
+                studentData.doubleMajorCredits = parseInt(document.getElementById('doubleMajorCredits').value) || 40;
+                studentData.studentId = document.getElementById('studentId').value.trim();
+
+                if (COLLEGE_MAP[studentData.major1]) {
+                    studentData.college = COLLEGE_MAP[studentData.major1];
+                }
+
+                if (!studentData.major1) {
+                    alert('請選擇第一主修！');
+                    return;
+                }
+
+                if (saveData()) {
+                    updateDisplay();
+                    showToast('✅ 基本資料已儲存');
+                }
+            } catch (e) {
+                console.error('儲存基本資料錯誤:', e);
+                alert('儲存失敗：' + e.message);
+            }
+        }
+
+        function addCourse() {
+            try {
+                const courseName = document.getElementById('courseName').value.trim();
+                const creditsValue = document.getElementById('credits').value;
+                const category = document.getElementById('category').value;
+                const subcategory = document.getElementById('subcategory').value;
+                const grade = document.getElementById('grade').value;
+                const belongsTo = document.getElementById('belongsTo').value;
+                const semester = document.getElementById('semester').value;
+
+                if (!courseName) { alert('請輸入課程名稱！'); return; }
+                if (!creditsValue || isNaN(creditsValue)) { alert('請輸入有效的學分數！'); return; }
+                const credits = parseFloat(creditsValue);
+                if (!category) { alert('請選擇課程類別！'); return; }
+                if (category === '通識' && !subcategory) { alert('通識課程請選擇細項分類！'); return; }
+                if (!semester) { alert('請選擇學期！'); return; }
+
+                const course = {
+                    id: Date.now(),
+                    courseName: courseName,
+                    credits: credits,
+                    category: category,
+                    subcategory: category === '通識' ? subcategory : '',
+                    grade: grade || '',
+                    belongsTo: belongsTo,
+                    semester: semester,
+                    addedDate: new Date().toISOString()
+                };
+
+                studentData.courses.push(course);
+
+                if (saveData()) {
+                    updateDisplay();
+                    document.getElementById('courseName').value = '';
+                    document.getElementById('credits').value = '';
+                    document.getElementById('category').value = '';
+                    document.getElementById('subcategory').value = '';
+                    document.getElementById('grade').value = '';
+                    document.getElementById('semester').value = '';
+                    showToast('✅ 課程已新增');
+                } else {
+                    studentData.courses.pop();
+                }
+            } catch (e) {
+                console.error('新增課程錯誤:', e);
+                alert('新增失敗：' + e.message);
+            }
+        }
+
+        function deleteCourse(id) {
+            if (confirm('確定要刪除這門課程嗎？')) {
+                studentData.courses = studentData.courses.filter(c => c.id !== id);
+                saveData();
+                updateDisplay();
+                showToast('🗑️ 課程已刪除');
+            }
+        }
+
+        function toggleSemester(semester) {
+            const content = document.getElementById('semester-' + semester);
+            const icon = document.getElementById('icon-' + semester);
+            if (content && icon) {
+                content.classList.toggle('collapsed');
+                icon.classList.toggle('collapsed');
+            }
+        }
+
+        function calculateGPA(courses) {
+            let totalPoints = 0;
+            let totalCredits = 0;
+            let gpaByCategory = {
+                required: { points: 0, credits: 0 },
+                elective: { points: 0, credits: 0 },
+                general: { points: 0, credits: 0 },
+                free: { points: 0, credits: 0 }
+            };
+
+            courses.forEach(course => {
+                if (course.grade && GRADE_POINTS[course.grade] !== null && GRADE_POINTS[course.grade] !== undefined) {
+                    const points = GRADE_POINTS[course.grade] * course.credits;
+                    totalPoints += points;
+                    totalCredits += course.credits;
+
+                    if (course.category === '專業必修') {
+                        gpaByCategory.required.points += points;
+                        gpaByCategory.required.credits += course.credits;
+                    } else if (course.category === '專業選修') {
+                        gpaByCategory.elective.points += points;
+                        gpaByCategory.elective.credits += course.credits;
+                    } else if (course.category === '通識') {
+                        gpaByCategory.general.points += points;
+                        gpaByCategory.general.credits += course.credits;
+                    } else if (course.category === '自由學分') {
+                        gpaByCategory.free.points += points;
+                        gpaByCategory.free.credits += course.credits;
+                    }
+                }
+            });
+
+            return {
+                overall: totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00',
+                required: gpaByCategory.required.credits > 0 ? (gpaByCategory.required.points / gpaByCategory.required.credits).toFixed(2) : '－',
+                elective: gpaByCategory.elective.credits > 0 ? (gpaByCategory.elective.points / gpaByCategory.elective.credits).toFixed(2) : '－',
+                general: gpaByCategory.general.credits > 0 ? (gpaByCategory.general.points / gpaByCategory.general.credits).toFixed(2) : '－',
+                free: gpaByCategory.free.credits > 0 ? (gpaByCategory.free.points / gpaByCategory.free.credits).toFixed(2) : '－',
+                totalCredits: totalCredits
+            };
+        }
+
+        function calculateStats() {
+            const year = studentData.enrollmentYear || '111';
+            const rules = CREDIT_RULES[year];
+            const customDoubleMajorCredits = studentData.doubleMajorCredits || 40;
+
+            let stats = {
+                major1Credits: 0, major2Credits: 0, overlapCredits: 0, totalCredits: 0,
+                professionalRequired: 0, professionalElective: 0, freeCredits: 0,
+                general: { chinese: 0, english: 0, crossCollege: 0, liberal: 0, liberalDimensions: new Set(), service: 0, universityWay: 0, sports: 0, total: 0 }
+            };
+
+            studentData.courses.forEach(course => {
+                if (course.belongsTo === 'major1') stats.major1Credits += course.credits;
+                else if (course.belongsTo === 'major2') stats.major2Credits += course.credits;
+                else if (course.belongsTo === 'both') {
+                    stats.overlapCredits += course.credits;
+                    stats.major1Credits += course.credits;
+                    stats.major2Credits += course.credits;
+                }
+
+                if (course.category === '專業必修') stats.professionalRequired += course.credits;
+                else if (course.category === '專業選修') stats.professionalElective += course.credits;
+                else if (course.category === '自由學分') stats.freeCredits += course.credits;
+                else if (course.category === '通識' && course.subcategory) {
+                    if (course.subcategory === 'chinese') stats.general.chinese += course.credits;
+                    else if (course.subcategory === 'english') stats.general.english += course.credits;
+                    else if (course.subcategory === 'crossCollege') stats.general.crossCollege += course.credits;
+                    else if (course.subcategory === 'service') stats.general.service += course.credits;
+                    else if (course.subcategory === 'universityWay') stats.general.universityWay += 1;
+                    else if (course.subcategory === 'sports') stats.general.sports += course.credits;
+                    else if (course.subcategory.startsWith('liberal')) {
+                        stats.general.liberal += course.credits;
+                        stats.general.liberalDimensions.add(course.subcategory);
+                    }
+                }
+            });
+
+            if (year === '111') {
+                stats.general.total = stats.general.chinese + stats.general.english + stats.general.crossCollege + stats.general.liberal + stats.general.service;
+            } else if (year === '109') {
+                const chineseCount = Math.min(stats.general.chinese, rules.generalEducation.chineseCount);
+                const englishCount = Math.min(stats.general.english, rules.generalEducation.englishCount);
+                stats.general.total = chineseCount + englishCount + stats.general.crossCollege + stats.general.liberal + stats.general.service;
+            } else {
+                stats.general.total = stats.general.chinese + stats.general.english + stats.general.crossCollege + stats.general.liberal + stats.general.service;
+            }
+
+            const actualOverlap = Math.min(stats.overlapCredits, rules.doubleMajor.maxOverlap);
+            stats.totalCredits = stats.professionalRequired + stats.professionalElective + stats.general.total + stats.freeCredits - (stats.overlapCredits - actualOverlap);
+            stats.actualOverlap = actualOverlap;
+            stats.rules = rules;
+            stats.customDoubleMajorCredits = customDoubleMajorCredits;
+            stats.targetCredits = rules.graduationCredits + (studentData.major2 ? customDoubleMajorCredits : 0);
+            stats.gpa = calculateGPA(studentData.courses);
+
+            return stats;
+        }
+
+        function updateDisplay() {
+            const stats = calculateStats();
+
+            let statsHTML = `
+                <div class="stat-card gpa-high">
+                    <h3>🎯 整體GPA</h3>
+                    <div class="stat-number">${stats.gpa.overall}</div>
+                    <div class="stat-detail">計入 ${stats.gpa.totalCredits} 學分</div>
+                </div>
+                <div class="stat-card ${stats.totalCredits >= stats.targetCredits ? 'success' : ''}">
+                    <h3>📊 總學分數</h3>
+                    <div class="stat-number">${stats.totalCredits}</div>
+                    <div class="stat-detail">目標：${stats.targetCredits} 學分${studentData.major2 ? ' (含雙主修)' : ''}</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(100, stats.totalCredits/stats.targetCredits*100)}%"></div></div>
+                </div>
+                <div class="stat-card"><h3>💼 專業必修</h3><div class="stat-number">${stats.professionalRequired}</div><div class="stat-detail">GPA: ${stats.gpa.required}</div></div>
+                <div class="stat-card"><h3>📚 專業選修</h3><div class="stat-number">${stats.professionalElective}</div><div class="stat-detail">GPA: ${stats.gpa.elective}</div></div>
+                <div class="stat-card free"><h3>✨ 自由學分</h3><div class="stat-number">${stats.freeCredits}</div><div class="stat-detail">GPA: ${stats.gpa.free}</div></div>
+            `;
+
+            if (studentData.major2) {
+                statsHTML += `
+                    <div class="stat-card ${stats.major2Credits >= stats.customDoubleMajorCredits ? 'success' : ''}"><h3>🎓 ${studentData.major2}</h3><div class="stat-number">${stats.major2Credits}</div><div class="stat-detail">目標：${stats.customDoubleMajorCredits} 學分</div><div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(100, stats.major2Credits/stats.customDoubleMajorCredits*100)}%"></div></div></div>
+                `;
+            }
+
+            statsHTML += `
+                <div class="stat-card"><h3>📝 中文</h3><div class="stat-number">${stats.general.chinese}</div><div class="stat-detail">${stats.rules.generalEducation.chinese} 學分</div></div>
+                <div class="stat-card"><h3>🌐 英文</h3><div class="stat-number">${stats.general.english}</div><div class="stat-detail">${stats.rules.generalEducation.english} 學分</div></div>
+                <div class="stat-card"><h3>🏫 跨院</h3><div class="stat-number">${stats.general.crossCollege}</div><div class="stat-detail">${stats.rules.generalEducation.crossCollege} 學分</div></div>
+                <div class="stat-card"><h3>🎭 博雅</h3><div class="stat-number">${stats.general.liberal}</div><div class="stat-detail">${stats.rules.generalEducation.liberal} 學分 | ${stats.general.liberalDimensions.size} 向度</div></div>
+            `;
+
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+            document.getElementById('courseCount').textContent = `(共 ${studentData.courses.length} 門課程)`;
+
+            if (studentData.courses.length === 0) {
+                document.getElementById('courseTableContainer').innerHTML = '<div class="empty-state"><div style="font-size: 3em;">📖</div><p>尚未新增任何課程</p></div>';
+            } else {
+                const semesterGroups = {};
+                studentData.courses.forEach(course => {
+                    if (!semesterGroups[course.semester]) {
+                        semesterGroups[course.semester] = [];
+                    }
+                    semesterGroups[course.semester].push(course);
+                });
+
+                const sortedSemesters = Object.keys(semesterGroups).sort();
+
+                let tableHTML = '';
+                sortedSemesters.forEach(semester => {
+                    const courses = semesterGroups[semester];
+                    const semesterCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+                    const semesterGPA = calculateGPA(courses);
+
+                    const safeSemester = semester.replace(/[^a-zA-Z0-9]/g, '_');
+
+                    tableHTML += `
+                        <div class="semester-section">
+                            <div class="semester-header" onclick="toggleSemester('${safeSemester}')">
+                                <div class="semester-title">
+                                    <span id="icon-${safeSemester}" class="toggle-icon">▼</span>
+                                    ${semester}
+                                </div>
+                                <div class="semester-stats">
+                                    ${courses.length} 門課程 | ${semesterCredits} 學分 | GPA: ${semesterGPA.overall}
+                                </div>
+                            </div>
+                            <div id="semester-${safeSemester}" class="semester-content">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>課程</th>
+                                            <th>學分</th>
+                                            <th>類別</th>
+                                            <th>成績</th>
+                                            <th>歸屬</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+
+                    courses.forEach(course => {
+                        const belongsLabel = course.belongsTo === 'major1' ? (studentData.major1 || '第一主修') : 
+                                           course.belongsTo === 'major2' ? (studentData.major2 || '第二主修') : '兩者共用';
+                        const belongsClass = `badge-${course.belongsTo}`;
+                        let categoryClass = course.category === '專業必修' ? 'badge-required' : 
+                                          course.category === '專業選修' ? 'badge-elective' : 
+                                          course.category === '自由學分' ? 'badge-free' : 'badge-general';
+
+                        let gradeClass = '';
+                        let gradeDisplay = course.grade || '－';
+                        if (course.grade) {
+                            if (['A+', 'A', 'A-'].includes(course.grade)) gradeClass = 'badge-grade-a';
+                            else if (['B+', 'B', 'B-'].includes(course.grade)) gradeClass = 'badge-grade-b';
+                            else if (['C+', 'C', 'C-'].includes(course.grade)) gradeClass = 'badge-grade-c';
+                            else if (course.grade === 'D') gradeClass = 'badge-grade-d';
+                            else if (course.grade === 'F') gradeClass = 'badge-grade-f';
+                            else if (course.grade === 'PASS') { gradeClass = 'badge-grade-pass'; gradeDisplay = '通過'; }
+                            else if (course.grade === 'FAIL') { gradeClass = 'badge-grade-f'; gradeDisplay = '不通過'; }
+                        }
+
+                        tableHTML += `<tr>
+                            <td><strong>${course.courseName}</strong></td>
+                            <td>${course.credits}</td>
+                            <td><span class="badge ${categoryClass}">${course.category}</span></td>
+                            <td>${course.grade ? `<span class="badge ${gradeClass}">${gradeDisplay}</span>` : '－'}</td>
+                            <td><span class="badge ${belongsClass}">${belongsLabel}</span></td>
+                            <td><button type="button" class="btn-danger" onclick="deleteCourse(${course.id})">刪除</button></td>
+                        </tr>`;
+                    });
+
+                    tableHTML += `
+                                    </tbody>
+                                </table>
+                                <div class="semester-summary">
+                                    <span>學期小計</span>
+                                    <span>${semesterCredits} 學分 | 平均 GPA: ${semesterGPA.overall}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('courseTableContainer').innerHTML = tableHTML;
+            }
+        }
+
+        function handleExport() {
+            try {
+                const dataStr = JSON.stringify({...studentData, exportDate: new Date().toISOString(), version: '5.0'}, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `中山大學學分資料_${studentData.studentId || studentData.major1 || 'export'}_${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+                showToast('✅ 資料已匯出');
+            } catch (e) {
+                console.error('匯出錯誤:', e);
+                alert('匯出失敗：' + e.message);
+            }
+        }
+
+        function handleImport() {
+            const fileInput = document.getElementById('hiddenFileInput');
+            if (fileInput) {
+                fileInput.click();
+            }
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (!Array.isArray(importedData.courses)) throw new Error('資料格式不正確');
+
+                    if (studentData.courses.length > 0 && !confirm('匯入將覆蓋目前資料，確定繼續？')) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    studentData = importedData;
+                    if (!studentData.doubleMajorCredits) studentData.doubleMajorCredits = 40;
+                    studentData.lastModified = new Date().toISOString();
+                    document.getElementById('enrollmentYear').value = studentData.enrollmentYear || '111';
+                    document.getElementById('major1').value = studentData.major1 || '';
+                    document.getElementById('major2').value = studentData.major2 || '';
+                    document.getElementById('doubleMajorCredits').value = studentData.doubleMajorCredits || 40;
+                    document.getElementById('studentId').value = studentData.studentId || '';
+                    saveData();
+                    updateDisplay();
+                    showToast(`✅ 成功匯入 ${studentData.courses.length} 門課程`);
+                } catch (error) {
+                    console.error('匯入錯誤:', error);
+                    alert('❌ 匯入失敗：' + error.message);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function handlePrint() {
+            window.print();
+        }
+
+        function resetAll() {
+            if (confirm('⚠️ 確定清除所有資料？建議先匯出備份！')) {
+                if (confirm('再次確認：真的要刪除？')) {
+                    localStorage.removeItem('nsysuCreditCalculator_v5');
+                    location.reload();
+                }
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:12px 24px;border-radius:8px;z-index:1000;animation:fadeInOut 2s;';
+            document.body.appendChild(toast);
+            setTimeout(() => document.body.removeChild(toast), 2000);
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
